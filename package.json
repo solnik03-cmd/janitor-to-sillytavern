@@ -1,0 +1,7 @@
+{
+ "name":"janitor-local-transfer",
+ "version":"1.1.0",
+ "private":true,
+ "type":"module",
+ "scripts":{"pack":"node pack.mjs","test":"node --test tests/unit.mjs tests/features.mjs"}
+}

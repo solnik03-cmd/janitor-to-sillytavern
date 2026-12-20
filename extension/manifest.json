@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "version": "1.1.0",
+  "minimum_chrome_version": "120",
+  "name": "Переход • JanitorAI → SillyTavern",
+  "description": "Локальный сбор видимых полей карточки и своей переписки. Экспорт Character Card V2, PNG, World Info и ZIP.",
+  "action": {
+    "default_title": "Открыть перенос в SillyTavern"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "permissions": [
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://janitorai.com/*",
+    "https://www.janitorai.com/*",
+    "https://*.janitorai.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; img-src 'self' blob: data:"
+  }
+}

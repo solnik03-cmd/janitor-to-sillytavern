@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Переход • JanitorAI → SillyTavern</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="bar"><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#bbf4d0"/><path d="M8 13h20m-6-6 6 6-6 6M28 23H8m6-6-6 6 6 6" stroke="#163327" stroke-width="2.6" stroke-linejoin="round"/></svg> Переход</div><span class="route">JanitorAI <b>→</b> SillyTavern 1.19.x</span><span id="local">● Локально</span><button id="settings">Настройки ИИ</button></div></header>
+<main>
+<div class="top"><div><div class="cap">ИСТОЧНИК</div><select id="source" aria-label="Вкладка JanitorAI"></select><button id="refresh" title="Обновить список вкладок" aria-label="Обновить вкладки">↻</button></div>
+<div class="actions"><button id="collect">Собрать карточку</button><button id="quick" class="primary">↓ Быстрый ZIP</button></div></div>
+<div id="status" role="status">Выберите вкладку с персонажем.</div>
+<div class="layout"><div class="work">
+<div class="hero"><div id="avatar">✦</div><div class="grow"><div class="cap" id="mode">CHARACTER CARD V2</div><h1 id="name">Новая карточка</h1><div id="by">Исходная информация появится после сбора</div></div><button id="reset">Новая</button></div>
+<nav><button data-page="profile" class="active">Карточка</button><button data-page="chat" data-min="3">Переписка <span id="count">0</span></button><button data-page="memory" data-min="4">Память</button><button data-page="analysis" data-min="4">ИИ-анализ</button><button data-page="materials" data-min="2">Источники</button></nav>
+<section id="profile">
+<div class="heading"><h2>Поля персонажа</h2><button id="audit">Проверить страницу</button></div>
+<div id="report"></div><div id="warnings"></div>
+<details><summary>Перенести выделенный текст</summary><p>Выделите видимый текст на исходной странице. Выберите поле и перенесите выделение.</p><div class="actions"><select id="dest"></select><button id="take">Перенести</button></div></details>
+<div id="fields" class="grid"></div>
+</section>
+<section id="chat" hidden>
+<h2>Своя переписка</h2><p>Выберите сверху вкладку своей беседы. Расширение прокрутит её от конца к началу. Текст никуда не отправляется. Проверьте начало и авторов перед экспортом. Для tavern-chat.jsonl все роли должны быть «Я» или «Персонаж». В source-chat.json сохраняются и неизвестные роли. Этот архив нельзя импортировать в SillyTavern.</p><label class="inline"><input type="checkbox" id="displayMedia"> Показывать внешние изображения в SillyTavern. Возможны запросы к сайтам изображений.</label>
+<div class="actions"><button id="history" class="primary">Собрать историю</button><label class="btn">Открыть JSON / JSONL / TXT<input type="file" id="import" accept=".json,.jsonl,.txt" hidden></label><button id="clearChat">Убрать из проекта</button></div>
+<div id="chatStatus"></div><details><summary>Назначить роль по автору</summary><div class="actions"><select id="speaker"></select><button id="asUser">Это я</button><button id="asChar">Это персонаж</button></div></details><div class="actions"><button id="prev">←</button><span id="span"></span><button id="next">→</button></div><div id="messages"></div>
+</section>
+<section id="memory" hidden><h2>Лорбук и память</h2><p>События, персонажи и правила мира. Для контекстной активации укажите ключевые слова через запятую.</p>
+<label class="inline"><input id="embed" type="checkbox" checked> Встроить Character Book в PNG и JSON</label>
+<div class="meter" id="loreCount"></div><details><summary>Предпросмотр выбранных записей</summary><pre id="lorePreview"></pre></details><div id="entries"></div><div class="actions"><button id="addEntry">+ Запись</button><button id="autoLore">Создать из полей без ИИ</button></div>
+<label>Сводка для продолжения<textarea id="summary" rows="7"></textarea></label></section>
+<section id="analysis" hidden><h2>Адаптация по видимым материалам</h2>
+<p>Во внешний API уйдут только выбранные текстовые данные. Картинки, HTML и адреса страниц отдельно не передаются. Переписка может содержать личные данные.</p>
+<div class="grid">
+<label>Активный профиль<select id="activeProfile"></select></label>
+<label>Модель или ID вручную<input id="analysisModel" list="modelsList" autocomplete="off"><datalist id="modelsList"></datalist></label></div>
+<label id="quickList" hidden>Каталог моделей<select id="quickModel"></select></label><div class="actions"><button id="loadModels" class="small">Загрузить каталог</button><button id="editProfile" class="small">Настроить профиль</button></div>
+<label>Глубина анализа<select id="depth"><option value="economy">Экономный · краткая карточка</option><option value="standard">Стандартный · подробная карточка</option><option value="deep">Глубокий · персонаж, мир и события</option></select></label>
+<p id="scope"></p><label class="inline"><input type="checkbox" id="fresh"> Анализ заново, включая уже обработанное</label>
+<div class="meter"><div class="heading"><span id="coverage"></span><span id="usage"></span></div><div id="accumulated"></div><progress id="completion" max="100" value="0"></progress></div>
+<div class="actions"><button id="estimate">Рассчитать расход</button><button class="primary" id="run">Запустить анализ</button><button id="resume" hidden>Продолжить анализ</button></div><div id="plan"></div>
+<div id="result"></div></section>
+<section id="materials" hidden><h2>Источники</h2><button id="imageAccess">Разрешить загрузку изображений</button><p>Ссылки сохранены как текст. HTML очищен от скриптов, обработчиков и активных элементов.</p><pre id="resources"></pre></section>
+</div>
+<aside>
+<div class="block"><div class="cap">ЭКСПОРТ</div><h2>Пакет для таверны</h2>
+<label class="inline"><input id="useAvatar" type="checkbox" checked> Перенести доступный аватар</label>
+<label class="btn small">Выбрать файл аватара<input id="localAvatar" type="file" hidden accept="image/png,image/jpeg,image/gif,image/webp,image/avif"></label><button id="dropAvatar" class="small" hidden>Сбросить файл</button>
+<label class="inline" data-min="2"><input type="checkbox" id="assets"> Скачать иллюстрации в assets</label>
+<p>Переносите только разрешённые материалы. Для сторонних доменов Chrome может запросить доступ.</p>
+<button id="zip" class="primary wide">↓ Скачать ZIP</button><details id="guide"><summary>Как импортировать в SillyTavern</summary><ol><li>Распакуйте ZIP. В списке персонажей импортируйте <strong>character.png</strong> или JSON вместо него.</li><li>Если книга уже встроена, отдельно её подключать не нужно. Иначе импортируйте lorebook.json в World Info.</li><li>Откройте персонажа и в управлении чатами импортируйте только <strong>tavern-chat.jsonl</strong>.</li></ol><p class="danger">source-chat.json предназначен для архива. При импорте как чата возможны пустые сообщения.</p></details><div id="downloads"></div></div>
+<div class="block"><div class="heading"><h3>Журнал</h3><button hidden id="stop" class="danger">Остановить</button></div><progress hidden id="progress"></progress><div id="log" role="log"></div></div>
+<button class="subtle" id="forget">Очистить проект и кеш ИИ</button>
+</aside></div>
+</main>
+<dialog id="prefs"><div class="heading"><h2>Подключение ИИ</h2><button id="close">Закрыть</button></div>
+<div class="actions"><select id="profileList" aria-label="Сохранённые профили"></select><button id="newProfile">+ Профиль</button><button class="danger small" id="removeProfile">Удалить профиль</button></div>
+<div class="grid"><label>Название профиля<input id="profileName" maxlength="64"></label><label>Провайдер<select id="provider"></select></label></div>
+<p>Разрешение запрашивается при подключении. Проверяйте адрес перед отправкой. Смена адреса отвязывает ключ. Локально можно без ключа.</p>
+<label>Base URL<input id="base" type="url" autocomplete="off"></label>
+<label>API-ключ<input id="key" type="password" autocomplete="new-password" placeholder="Не задан"></label>
+<div class="actions"><label class="inline"><input id="persist" type="checkbox"> Запомнить на этом устройстве</label><button id="deleteKey">Удалить ключ</button></div>
+<p>По умолчанию ключ хранится до закрытия браузера. Постоянное хранилище Chrome не является зашифрованным сейфом.</p>
+<div class="grid"><label>ID модели<input id="model" placeholder="Модель выбираете вы"></label><label>Каталог<select id="catalog"><option value="">Не загружен</option></select></label>
+<label>Температура<input id="temperature" type="number" step=".05" min="0" max="2"></label>
+<label>Reasoning effort<select id="reasoning"><option value="">Не указывать</option><option>minimal</option><option>low</option><option>medium</option><option>high</option></select></label>
+<label>Контекст<input id="context" type="number"></label><label>Ответ, токенов<input id="output" type="number"></label>
+<label>Бюджет на операцию<input id="budget" type="number"></label><label>Запросов за запуск<input id="requests" type="number" min="1" max="30"></label></div>
+<p id="support"></p>
+<details><summary>Тариф для оценки стоимости</summary><div class="grid"><label>USD за миллион входных токенов<input id="priceIn" type="number" step="any" min="0"></label><label>USD за миллион выходных токенов<input id="priceOut" type="number" step="any" min="0"></label></div><p>Для выбранной модели. Оставьте оба поля пустыми, если тариф неизвестен. Скидки, квоты и кеш провайдера могут изменить сумму.</p></details>
+<p id="settingsStatus"></p><div class="actions"><button id="models">Сохранить и загрузить модели</button><button class="primary" id="save">Сохранить и выбрать</button></div></dialog>
+<dialog id="confirmApi"><h2>Подтверждение отправки</h2><pre id="costDetails"></pre><p>Проверьте адрес и лимиты. Провайдер получит текст из выбранного режима, в том числе реплики. Остановка не отменяет списание за отправленный запрос.</p><div class="actions"><button id="decline" autofocus>Отмена</button><button id="permit" class="primary">Отправить текст</button></div></dialog>
+<script type="module" src="app.js"></script></body></html>
